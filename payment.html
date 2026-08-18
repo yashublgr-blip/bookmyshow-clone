@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Payment | BookMyShow Clone</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+
+        body {
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .payment-container {
+            max-width: 850px;
+            margin: 50px auto;
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+        }
+
+        .summary {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary h3 {
+            color: #25233f;
+        }
+
+        .total {
+            color: #e63946;
+            font-weight: bold;
+        }
+
+        .payment-methods {
+            margin-bottom: 25px;
+        }
+
+        .payment-option {
+            display: block;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .payment-option:hover {
+            border-color: #e63946;
+            background: #fff8f8;
+        }
+
+        .payment-option input {
+            margin-right: 10px;
+        }
+
+        .pay-button {
+            background: #e63946;
+            border: none;
+            color: white;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .pay-button:hover {
+            background: #c92f3b;
+        }
+
+        .back-button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container payment-container">
+
+    <div class="payment-card">
+
+        <h1 class="text-center mb-4">
+            💳 Complete Your Booking
+        </h1>
+
+
+        <!-- ============================= -->
+        <!-- ORDER SUMMARY -->
+        <!-- ============================= -->
+
+        <div class="summary">
+
+            <h3>
+                {{ show.movie.title }}
+            </h3>
+
+            <p>
+                🎭
+                <strong>Theatre:</strong>
+                {{ show.theatre.name }}
+            </p>
+
+            <p>
+                📍
+                <strong>City:</strong>
+                {{ show.theatre.city }}
+            </p>
+
+            <p>
+                📅
+                <strong>Date:</strong>
+                {{ show.show_date }}
+            </p>
+
+            <p>
+                🕐
+                <strong>Time:</strong>
+                {{ show.show_time }}
+            </p>
+
+            <p>
+                💺
+                <strong>Seats:</strong>
+                {{ selected_seats|join(", ") }}
+            </p>
+
+            <hr>
+
+            <h3 class="total">
+                Total:
+                ₹{{ "%.2f"|format(total_amount) }}
+            </h3>
+
+        </div>
+
+
+        <!-- ============================= -->
+        <!-- PAYMENT METHODS -->
+        <!-- ============================= -->
+
+        <div class="payment-methods">
+
+            <label class="payment-option">
+
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="UPI"
+                    checked
+                >
+
+                📱 UPI — Google Pay / PhonePe / Paytm
+
+            </label>
+
+
+            <label class="payment-option">
+
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="Card"
+                >
+
+                💳 Credit / Debit Card
+
+            </label>
+
+
+            <label class="payment-option">
+
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="Net Banking"
+                >
+
+                🏦 Net Banking
+
+            </label>
+
+        </div>
+
+
+        <!-- ============================= -->
+        <!-- RAZORPAY PAY BUTTON -->
+        <!-- ============================= -->
+
+        <button
+            type="button"
+            id="payButton"
+            class="pay-button"
+        >
+            Pay ₹{{ "%.2f"|format(total_amount) }}
+        </button>
+
+
+        <!-- BACK -->
+
+        <a
+            href="{{ url_for('book_show', show_id=show.id) }}"
+            class="btn btn-outline-secondary back-button"
+        >
+
+            ← Back to Seats
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // your other payment page JavaScript above
+
+
+    const options = {
+
+        key: "{{ razorpay_key }}",
+
+        amount: "{{ razorpay_order.amount }}",
+
+        currency: "INR",
+
+        name: "BookMyShow Clone",
+
+        description:
+            "{{ show.movie.title }} - Movie Ticket",
+
+        order_id:
+            "{{ razorpay_order.id }}",
+
+        prefill: {
+
+            name:
+                "{{ current_user.name }}",
+
+            email:
+                "{{ current_user.email }}",
+
+            contact:
+                "{{ current_user.phone or '' }}"
+        },
+
+        handler: function(response) {
+
+            console.log("Payment successful");
+            console.log(response);
+
+            const form =
+                document.createElement("form");
+
+            form.method = "POST";
+
+            form.action =
+                "{{ url_for('verify_payment') }}";
+
+            const paymentId =
+                document.createElement("input");
+
+            paymentId.type = "hidden";
+            paymentId.name = "razorpay_payment_id";
+            paymentId.value =
+                response.razorpay_payment_id;
+
+
+            const orderId =
+                document.createElement("input");
+
+            orderId.type = "hidden";
+            orderId.name = "razorpay_order_id";
+            orderId.value =
+                response.razorpay_order_id;
+
+
+            const signature =
+                document.createElement("input");
+
+            signature.type = "hidden";
+            signature.name = "razorpay_signature";
+            signature.value =
+                response.razorpay_signature;
+
+
+            form.appendChild(paymentId);
+            form.appendChild(orderId);
+            form.appendChild(signature);
+
+            document.body.appendChild(form);
+
+            form.submit();
+        },
+
+        theme: {
+            color: "#e50914"
+        }
+    };
+
+
+    const razorpay =
+        new Razorpay(options);
+
+
+    razorpay.on(
+        "payment.failed",
+        function(response) {
+
+            console.log(
+                "Payment failed:",
+                response.error
+            );
+
+            alert(
+                "Payment failed. Please try again."
+            );
+        }
+    );
+
+
+    razorpay.open();
+
+</script>
+
+
+</body>
+
+</html>

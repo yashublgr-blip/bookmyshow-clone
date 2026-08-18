@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Select Seats | BookMyShow</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .movie-info {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .movie-info h2 {
+            margin-top: 0;
+            color: #25233f;
+        }
+
+        .screen {
+            width: 70%;
+            height: 45px;
+            margin: 30px auto 45px;
+            background: #ddd;
+            border-radius: 50%;
+            text-align: center;
+            padding-top: 12px;
+            font-weight: bold;
+            color: #555;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        /* =========================
+           SEAT GRID
+        ========================= */
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(10, 1fr);
+
+            gap: 10px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .seat {
+            height: 42px;
+            border: 2px solid #28a745;
+            background: white;
+            color: #28a745;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .seat:hover {
+            transform: scale(1.05);
+        }
+
+        /* AVAILABLE */
+
+        .seat.available {
+            background: white;
+            color: #28a745;
+            border-color: #28a745;
+        }
+
+        /* SELECTED */
+
+        .seat.selected {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+/* BOOKED - GREY */
+.seat.booked {
+    background: #999;
+    color: white;
+    border-color: #999;
+    cursor: not-allowed;
+}
+
+/* RESERVED - YELLOW */
+.seat.reserved {
+    background: #ffc107;
+    color: #000;
+    border-color: #ffc107;
+    cursor: not-allowed;
+}
+
+/* AVAILABLE */
+.seat.available {
+    background: white;
+    color: #28a745;
+    border-color: #28a745;
+    cursor: pointer;
+}
+
+        /* =========================
+           LEGEND
+        ========================= */
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .available-box {
+            background: white;
+            border: 2px solid #28a745;
+        }
+
+        .reserved-box {
+            background: #ffc107;
+        }
+
+        .booked-box {
+            background: #777;
+        }
+
+        /* =========================
+           COUNTERS
+        ========================= */
+
+        .seat-counts {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .count-card {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 130px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .count-card strong {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .count-available strong {
+            color: #28a745;
+        }
+
+        .count-reserved strong {
+            color: #e0a800;
+        }
+
+        .count-booked strong {
+            color: #777;
+        }
+
+        /* =========================
+           SELECTED INFO
+        ========================= */
+
+        .selected-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        #selectedDisplay {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        /* =========================
+           BUTTON
+        ========================= */
+
+        .continue-btn {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #e63946;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .continue-btn:hover {
+            background: #c92f3b;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 700px) {
+
+            .seat-grid {
+                grid-template-columns:
+                    repeat(5, 1fr);
+            }
+
+            .screen {
+                width: 90%;
+            }
+
+            .seat {
+                height: 38px;
+                font-size: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- MOVIE INFORMATION -->
+
+    <div class="movie-info">
+
+        <h2>
+            {{ show.movie.title }}
+        </h2>
+
+        <p>
+            🎭
+            <strong>Theatre:</strong>
+            {{ show.theatre.name }}
+        </p>
+
+        <p>
+            📍
+            <strong>City:</strong>
+            {{ show.theatre.city }}
+        </p>
+
+        <p>
+            📅
+            <strong>Date:</strong>
+            {{ show.show_date }}
+        </p>
+
+        <p>
+            🕐
+            <strong>Time:</strong>
+            {{ show.show_time }}
+        </p>
+
+    </div>
+
+
+    <!-- SCREEN -->
+
+    <div class="screen">
+        SCREEN
+    </div>
+
+
+    <!-- SEAT COUNTERS -->
+
+    {% set available_count = seats
+        |selectattr("status", "equalto", "Available")
+        |list
+        |length
+    %}
+
+    {% set reserved_count = seats
+        |selectattr("status", "equalto", "Reserved")
+        |list
+        |length
+    %}
+
+    {% set booked_count = seats
+        |selectattr("status", "equalto", "Booked")
+        |list
+        |length
+    %}
+
+
+    <div class="seat-counts">
+
+        <div class="count-card count-available">
+
+            <strong>
+                {{ available_count }}
+            </strong>
+
+            Available
+
+        </div>
+
+
+        <div class="count-card count-reserved">
+
+            <strong>
+                {{ reserved_count }}
+            </strong>
+
+            Reserved
+
+        </div>
+
+
+        <div class="count-card count-booked">
+
+            <strong>
+                {{ booked_count }}
+            </strong>
+
+            Booked
+
+        </div>
+
+
+        <div class="count-card">
+
+            <strong>
+                {{ seats|length }}
+            </strong>
+
+            Total
+
+        </div>
+
+    </div>
+
+
+    <!-- LEGEND -->
+
+    <div class="legend">
+
+        <div class="legend-item">
+
+            <div class="legend-box available-box"></div>
+
+            Available
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-box reserved-box"></div>
+
+            Reserved
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-box booked-box"></div>
+
+            Booked
+
+        </div>
+
+    </div>
+
+
+    <!-- SEAT FORM -->
+
+    <form method="POST"
+          action="{{ url_for('book_show', show_id=show.id) }}"
+          id="seatForm">
+
+
+        <div class="seat-grid">
+
+            {% for seat in seats %}
+
+                {% if seat.status == "Booked" %}
+
+                    <button
+                        type="button"
+                        class="seat booked"
+                        disabled
+                    >
+                        {{ seat.seat_number }}
+                    </button>
+
+                {% elif seat.status == "Reserved" %}
+
+                    <button
+                        type="button"
+                        class="seat reserved"
+                        disabled
+                    >
+                        {{ seat.seat_number }}
+                    </button>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="seat available"
+                        data-seat="{{ seat.seat_number }}"
+                    >
+                        {{ seat.seat_number }}
+                    </button>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- SELECTED SEATS -->
+
+        <div class="selected-box">
+
+            <p>
+                Selected Seats:
+            </p>
+
+            <strong id="selectedDisplay">
+                None
+            </strong>
+
+        </div>
+
+
+        <input
+            type="hidden"
+            name="selected_seats"
+            id="selectedSeats"
+        >
+
+
+        <button
+            type="submit"
+            class="continue-btn"
+        >
+            Continue to Payment
+        </button>
+
+    </form>
+
+</div>
+
+
+<script>
+
+const selected = new Set();
+
+const buttons =
+    document.querySelectorAll(
+        ".seat.available"
+    );
+
+
+buttons.forEach(function(button) {
+
+    button.addEventListener(
+        "click",
+        function() {
+
+            const seat =
+                this.dataset.seat;
+
+
+            if (selected.has(seat)) {
+
+                selected.delete(seat);
+
+                this.classList.remove(
+                    "selected"
+                );
+
+            } else {
+
+                selected.add(seat);
+
+                this.classList.add(
+                    "selected"
+                );
+
+            }
+
+
+            const seats =
+                Array.from(selected);
+
+
+            document.getElementById(
+                "selectedSeats"
+            ).value =
+                seats.join(",");
+
+
+            document.getElementById(
+                "selectedDisplay"
+            ).textContent =
+                seats.length > 0
+                ? seats.join(", ")
+                : "None";
+
+        }
+    );
+
+});
+
+
+document.getElementById(
+    "seatForm"
+).addEventListener(
+    "submit",
+    function(event) {
+
+        if (selected.size === 0) {
+
+            event.preventDefault();
+
+            alert(
+                "Please select at least one seat."
+            );
+
+        }
+
+    }
+);
+
+</script>
+
+
+</body>
+</html>

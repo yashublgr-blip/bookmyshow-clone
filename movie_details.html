@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ movie.title }} | BookMyShow Clone</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+<body>
+
+<div class="container mt-5">
+
+    <a href="{{ url_for('home') }}" class="btn btn-secondary mb-4">
+        Back to Home
+    </a>
+
+    <div class="row">
+
+        <div class="col-md-4">
+            <img
+                src="{{ url_for('static', filename='posters/' + movie.poster) }}"
+                class="img-fluid rounded"
+                alt="{{ movie.title }}"
+            >
+        </div>
+
+        <div class="col-md-8">
+            <h1>{{ movie.title }}</h1>
+
+            <p><strong>Genre:</strong> {{ movie.genre }}</p>
+            <p><strong>Language:</strong> {{ movie.language }}</p>
+            <p><strong>Duration:</strong> {{ movie.duration }} minutes</p>
+            <p><strong>Rating:</strong> {{ movie.rating }}/10</p>
+
+            <p>{{ movie.description }}</p>
+
+            <hr>
+
+<h2>⭐ Reviews & Ratings</h2>
+
+{% if current_user.is_authenticated %}
+
+<form method="POST"
+      action="{{ url_for('add_review', movie_id=movie.id) }}"
+      class="border rounded p-3 mb-4">
+
+    <label class="form-label">Your Rating</label>
+
+    <select name="rating" class="form-select mb-3" required>
+        <option value="">Select Rating</option>
+        <option value="5">⭐⭐⭐⭐⭐ 5</option>
+        <option value="4">⭐⭐⭐⭐ 4</option>
+        <option value="3">⭐⭐⭐ 3</option>
+        <option value="2">⭐⭐ 2</option>
+        <option value="1">⭐ 1</option>
+    </select>
+
+    <textarea
+        name="comment"
+        class="form-control mb-3"
+        placeholder="Write your review..."
+        rows="4"
+        required></textarea>
+
+    <button class="btn btn-primary">
+        Submit Review
+    </button>
+
+</form>
+
+{% endif %}
+
+
+{% for review in reviews %}
+
+<div class="border rounded p-3 mb-3">
+
+    <h5>
+        {{ review.user.name }}
+
+        {% if review.verified_viewer %}
+            <span class="badge bg-success">
+                ✓ Verified Viewer
+            </span>
+        {% endif %}
+    </h5>
+
+    <div>
+        {% for i in range(review.rating) %}
+            ⭐
+        {% endfor %}
+    </div>
+
+    <p>{{ review.comment }}</p>
+
+    <small>
+        {{ review.created_at }}
+    </small>
+
+    {% if current_user.is_authenticated and
+          review.user_id == current_user.id %}
+
+        <form method="POST"
+              action="{{ url_for('edit_review', review_id=review.id) }}"
+              class="mt-3">
+
+            <input
+                type="number"
+                name="rating"
+                min="1"
+                max="5"
+                value="{{ review.rating }}"
+                class="form-control mb-2">
+
+            <textarea
+                name="comment"
+                class="form-control mb-2">{{ review.comment }}</textarea>
+
+            <button class="btn btn-sm btn-warning">
+                Edit Review
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('report_review', review_id=review.id) }}"
+          class="mt-2">
+
+        <button class="btn btn-sm btn-outline-danger">
+            🚩 Report
+        </button>
+
+    </form>
+
+</div>
+
+{% else %}
+
+<p>No reviews yet.</p>
+
+{% endfor %} 
+
+            <h3>Available Shows</h3>
+
+            {% for show in shows %}
+                <div class="border p-3 mb-3 rounded">
+                    <p><strong>Date:</strong> {{ show.show_date }}</p>
+                    <p><strong>Time:</strong> {{ show.show_time }}</p>
+                    <p><strong>Price:</strong> ₹{{ show.price }}</p>
+
+                    <a
+    href="{{ url_for('book_show', show_id=show.id) }}"
+    class="btn btn-danger"
+>
+    Book Tickets
+</a>
+<hr>
+
+<h2>🎬 Similar Movies</h2>
+
+<div class="row">
+
+{% for m in similar_movies %}
+
+<div class="col-md-2 mb-3">
+
+    <div class="card h-100">
+
+        {% if m.poster %}
+        <img src="{{ url_for('static', filename='posters/' + m.poster) }}"
+             class="card-img-top">
+        {% endif %}
+
+        <div class="card-body">
+
+            <h6>{{ m.title }}</h6>
+
+            <p>⭐ {{ m.rating }}</p>
+
+            <a href="{{ url_for('movie_details', movie_id=m.id) }}"
+               class="btn btn-sm btn-primary">
+                View
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<hr>
+
+<h2>🔥 Trending Movies</h2>
+
+<div class="row">
+
+{% for m in trending_movies %}
+
+<div class="col-md-2 mb-3">
+
+    <div class="card p-2">
+
+        <h6>{{ m.title }}</h6>
+
+        <p>⭐ {{ m.rating }}</p>
+
+        <a href="{{ url_for('movie_details', movie_id=m.id) }}">
+            View Movie
+        </a>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<hr>
+
+<h2>🆕 Recently Released</h2>
+
+<div class="row">
+
+{% for m in recent_movies %}
+
+<div class="col-md-2 mb-3">
+
+    <div class="card p-2">
+
+        <h6>{{ m.title }}</h6>
+
+        <p>{{ m.release_date }}</p>
+
+        <a href="{{ url_for('movie_details', movie_id=m.id) }}">
+            View Movie
+        </a>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+                </div>
+            {% else %}
+                <p>No shows available yet.</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

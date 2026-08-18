@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BookMyShow Clone | Movies & Tickets</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Main CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .user-dropdown {
+            position: relative;
+        }
+
+        .user-button {
+            border: none;
+            background: #f84464;
+            color: white;
+            padding: 9px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .user-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            width: 210px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        .user-menu.show {
+            display: block;
+        }
+
+        .user-menu a {
+            display: block;
+            padding: 13px 16px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .user-menu a:hover {
+            background: #f5f5f5;
+            color: #f84464;
+        }
+
+        .user-menu i {
+            width: 26px;
+        }
+
+        .flash-container {
+            position: fixed;
+            right: 25px;
+            top: 90px;
+            width: 350px;
+            z-index: 10000;
+        }
+
+        .flash-message {
+            padding: 14px 18px;
+            border-radius: 7px;
+            margin-bottom: 10px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .flash-message.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .flash-message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .search-box form {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+
+        .book-btn {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #f84464;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .book-btn:hover {
+            background: #d93655;
+            color: white;
+        }
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- ================================================= -->
+<!-- FLASH MESSAGES -->
+<!-- ================================================= -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        <div class="flash-container">
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+{% endwith %}
+
+
+<!-- ================================================= -->
+<!-- TOP NAVBAR -->
+<!-- ================================================= -->
+
+<header class="main-header">
+
+    <div class="container">
+
+        <div class="top-navbar">
+
+
+            <!-- LOGO -->
+
+            <a href="{{ url_for('home') }}" class="logo">
+                <span>book</span>my<span>show</span>
+            </a>
+
+
+            <!-- SEARCH -->
+
+            <div class="search-box">
+
+                <form action="{{ url_for('home') }}" method="GET">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request.args.get('search', '') }}"
+                        placeholder="Search for Movies, Events, Plays, Sports and Activities">
+
+                </form>
+
+            </div>
+
+
+            <!-- NAV ACTIONS -->
+
+            <div class="nav-actions">
+
+                <select name="city">
+
+                    <option>Bengaluru</option>
+                    <option>Mysuru</option>
+                    <option>Hubballi</option>
+                    <option>Mangaluru</option>
+
+                </select>
+
+
+                <!-- USER NOT LOGGED IN -->
+
+                {% if not current_user.is_authenticated %}
+
+                    <a
+                        href="{{ url_for('login') }}"
+                        class="sign-in-btn">
+
+                        Sign in
+
+                    </a>
+
+
+                <!-- USER LOGGED IN -->
+
+                {% else %}
+
+                    <div class="user-dropdown">
+
+                        <button
+                            type="button"
+                            class="user-button"
+                            onclick="toggleUserMenu()">
+
+                            <i class="fa-solid fa-user"></i>
+
+                            {{ current_user.name }}
+
+                            <i class="fa-solid fa-chevron-down"></i>
+
+                        </button>
+
+
+                        <div
+                            class="user-menu"
+                            id="userMenu">
+
+                            <a href="{{ url_for('profile') }}">
+
+                                <i class="fa-solid fa-user"></i>
+                                My Profile
+
+                            </a>
+
+                            <a href="{{ url_for('booking_history') }}">
+
+                                <i class="fa-solid fa-ticket"></i>
+                                My Bookings
+
+                            </a>
+
+                            <a href="{{ url_for('logout') }}">
+
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                Logout
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <i class="fa-solid fa-bars menu-icon"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- ================================================= -->
+<!-- SECOND NAVBAR -->
+<!-- ================================================= -->
+
+<nav class="secondary-nav">
+
+    <div class="container nav-content">
+
+        <div>
+            <a href="{{ url_for('home') }}">Movies</a>
+            <a href="#stream">Stream</a>
+            <a href="#events">Events</a>
+            <a href="#plays">Plays</a>
+            <a href="#sports">Sports</a>
+            <a href="#activities">Activities</a>
+        </div>
+
+        <div>
+            <a href="#list-your-show">ListYourShow</a>
+            <a href="#offers">Offers</a>
+            <a href="#gift-cards">Gift Cards</a>
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ================================================= -->
+<!-- HERO -->
+<!-- ================================================= -->
+
+<section class="hero">
+
+    <div class="container">
+
+        <div class="hero-content">
+
+            <p class="hero-small">
+                BOOK YOUR ENTERTAINMENT
+            </p>
+
+            <h1>
+                Movies are better
+                <br>
+                on the big screen.
+            </h1>
+
+            <p>
+                Discover the latest movies and reserve your favourite
+                seats in just a few clicks.
+            </p>
+
+            <a href="#movies" class="hero-button">
+                Explore Movies
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- ================= MOVIE DISCOVERY FILTERS ================= -->
+<section class="movie-filters">
+    <div class="filter-header">
+        <div>
+            <span class="filter-label">DISCOVER</span>
+            <h2>Find Movies</h2>
+        </div>
+
+        <span id="movieCount">
+            {{ movies|length }} movies found
+        </span>
+    </div>
+
+    <form method="GET" action="{{ url_for('home') }}" class="filters-form">
+
+        <!-- Search -->
+        <div class="filter-group search-group">
+            <label>🔎 Search Movie</label>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by movie title..."
+                value="{{ request.args.get('search', '') }}"
+            >
+        </div>
+
+        <!-- Genre -->
+        <div class="filter-group">
+            <label>🎭 Genre</label>
+            <select name="genre">
+                <option value="">All Genres</option>
+                <option value="Action">Action</option>
+                <option value="Drama">Drama</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Romance">Romance</option>
+                <option value="Horror">Horror</option>
+            </select>
+        </div>
+
+        <!-- Language -->
+        <div class="filter-group">
+            <label>🗣 Language</label>
+            <select name="language">
+                <option value="">All Languages</option>
+                <option value="Kannada">Kannada</option>
+                <option value="Hindi">Hindi</option>
+                <option value="English">English</option>
+                <option value="Telugu">Telugu</option>
+                <option value="Tamil">Tamil</option>
+            </select>
+        </div>
+
+        <!-- Rating -->
+        <div class="filter-group">
+            <label>⭐ Rating</label>
+            <select name="rating">
+                <option value="">Any Rating</option>
+                <option value="9">9+ ⭐</option>
+                <option value="8">8+ ⭐</option>
+                <option value="7">7+ ⭐</option>
+                <option value="6">6+ ⭐</option>
+            </select>
+        </div>
+
+        <!-- City -->
+        <div class="filter-group">
+            <label>📍 City</label>
+            <select name="city">
+                <option value="">All Cities</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Mysuru">Mysuru</option>
+                <option value="Hubli">Hubli</option>
+                <option value="Mangaluru">Mangaluru</option>
+            </select>
+        </div>
+
+        <!-- Release Date -->
+        <div class="filter-group">
+            <label>📅 Release Date</label>
+            <input
+                type="date"
+                name="release_date"
+                value="{{ request.args.get('release_date', '') }}"
+            >
+        </div>
+
+        <!-- Sort -->
+        <div class="filter-group">
+            <label>↕ Sort By</label>
+            <select name="sort">
+                <option value="">Recommended</option>
+                <option value="rating">Highest Rated</option>
+                <option value="newest">Newest Releases</option>
+                <option value="price_low">Price: Low to High</option>
+                <option value="price_high">Price: High to Low</option>
+            </select>
+        </div>
+
+        <div class="filter-buttons">
+            <button type="submit" class="apply-filter">
+                Apply Filters
+            </button>
+
+            <a href="{{ url_for('home') }}" class="clear-filter">
+                Clear
+            </a>
+        </div>
+
+    </form>
+</section>
+
+
+<!-- ================================================= -->
+<!-- MOVIES -->
+<!-- ================================================= -->
+
+<section class="movie-section" id="movies">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <h2>
+                Recommended Movies
+            </h2>
+
+            <a href="#movies">
+                See All ›
+            </a>
+
+        </div>
+
+
+       <div class="movie-grid">
+
+    {% for movie in movies %}
+
+        <div class="movie-card">
+
+            <img
+                src="{{ url_for('static', filename='posters/' + movie.poster) }}"
+                alt="{{ movie.title }}"
+                style="width: 100%; height: 330px; object-fit: cover; border-radius: 10px;"
+            >
+
+            <h3>
+                {{ movie.title }}
+            </h3>
+
+            <p>
+                {{ movie.genre }} / {{ movie.language }}
+            </p>
+
+            <p>
+                ★ {{ movie.rating }}/10
+            </p>
+
+            <a
+                href="{{ url_for('movie_details', movie_id=movie.id) }}"
+                class="book-btn"
+            >
+                View Details
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <p>
+            No movies found.
+        </p>
+
+    {% endfor %}
+
+</div>
+                
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================= -->
+<!-- PROMO -->
+<!-- ================================================= -->
+
+<section class="promo">
+
+    <div class="container">
+
+        <div class="promo-box">
+
+            <div>
+
+                <p class="promo-label">
+                    EXCLUSIVE
+                </p>
+
+                <h2>
+                    The best entertainment
+                    <br>
+                    is waiting for you.
+                </h2>
+
+                <p>
+                    Discover movies, live events, sports and more.
+                </p>
+
+            </div>
+
+            <i class="fa-solid fa-ticket promo-ticket"></i>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================= -->
+<!-- TRENDING -->
+<!-- ================================================= -->
+
+<section class="trending-section">
+
+    <div class="container">
+
+        <h2>
+            Trending Searches Right Now
+        </h2>
+
+        <div class="trending-container">
+
+            <div class="trend">
+
+                <strong>
+                    Latest Movies
+                </strong>
+
+                <span>
+                    Movies
+                </span>
+
+            </div>
+
+
+            <div class="trend">
+
+                <strong>
+                    Kannada Movies
+                </strong>
+
+                <span>
+                    Movies
+                </span>
+
+            </div>
+
+
+            <div class="trend">
+
+                <strong>
+                    Action Movies
+                </strong>
+
+                <span>
+                    Movies
+                </span>
+
+            </div>
+
+
+            <div class="trend">
+
+                <strong>
+                    Weekend Events
+                </strong>
+
+                <span>
+                    Events
+                </span>
+
+            </div>
+
+
+            <div class="trend">
+
+                <strong>
+                    Comedy Shows
+                </strong>
+
+                <span>
+                    Events
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- ================================================= -->
+<!-- EXTRA NAVIGATION SECTIONS -->
+<!-- ================================================= -->
+
+<section class="quick-section image-section" id="stream">
+
+    <div class="container">
+
+        <div class="image-feature-card">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/stream.jpg') }}"
+                    alt="Watch Movies Online">
+            </div>
+
+            <div class="feature-content">
+
+                <span>STREAM</span>
+
+                <h2>Watch Movies Online</h2>
+
+                <p>
+                    Discover movies and entertainment
+                    available to stream.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Explore Movies
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="events">
+
+    <div class="container">
+
+        <div class="image-feature-card reverse">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/events.jpg') }}"
+                    alt="Exciting Events">
+            </div>
+
+            <div class="feature-content">
+
+                <span>EVENTS</span>
+
+                <h2>Discover Exciting Events</h2>
+
+                <p>
+                    Find concerts, comedy shows, festivals
+                    and more near you.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Explore Now
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="plays">
+
+    <div class="container">
+
+        <div class="image-feature-card">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/plays.jpg') }}"
+                    alt="Live Theatre and Plays">
+            </div>
+
+            <div class="feature-content">
+
+                <span>PLAYS</span>
+
+                <h2>Live Theatre & Plays</h2>
+
+                <p>
+                    Experience amazing live performances and
+                    theatre shows.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Explore Shows
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="sports">
+
+    <div class="container">
+
+        <div class="image-feature-card reverse">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/sports.jpg') }}"
+                    alt="Sports and Live Experiences">
+            </div>
+
+            <div class="feature-content">
+
+                <span>SPORTS</span>
+
+                <h2>Sports & Live Experiences</h2>
+
+                <p>
+                    Discover exciting sports events and
+                    live experiences.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Explore Sports
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="activities">
+
+    <div class="container">
+
+        <div class="image-feature-card">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/activities.jpg') }}"
+                    alt="Fun Activities">
+            </div>
+
+            <div class="feature-content">
+
+                <span>ACTIVITIES</span>
+
+                <h2>Things To Do</h2>
+
+                <p>
+                    Discover fun activities and experiences for everyone.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Explore Activities
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="list-your-show">
+
+    <div class="container">
+
+        <div class="image-feature-card reverse">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/events.jpg') }}"
+                    alt="List Your Show">
+            </div>
+
+            <div class="feature-content">
+
+                <span>LIST YOUR SHOW</span>
+
+                <h2>Bring Your Event to the Audience</h2>
+
+                <p>
+                    List your shows, events and entertainment experiences.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Get Started
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="offers">
+
+    <div class="container">
+
+        <div class="image-feature-card">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/offers.jpg') }}"
+                    alt="Exciting Offers">
+            </div>
+
+            <div class="feature-content">
+
+                <span>OFFERS</span>
+
+                <h2>Exciting Offers & Deals</h2>
+
+                <p>
+                    Enjoy great deals and special offers on
+                    movies, events and entertainment.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    View Offers
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="quick-section image-section" id="gift-cards">
+
+    <div class="container">
+
+        <div class="image-feature-card reverse">
+
+            <div class="feature-image">
+                <img
+                    src="{{ url_for('static', filename='images/gift-cards.jpg') }}"
+                    alt="Gift Cards">
+            </div>
+
+            <div class="feature-content">
+
+                <span>GIFT CARDS</span>
+
+                <h2>Give the Gift of Entertainment</h2>
+
+                <p>
+                    Choose a BookMyShow gift card for your
+                    friends and family.
+                </p>
+
+                <a href="#movies" class="quick-btn">
+                    Explore
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================= -->
+<!-- FOOTER -->
+<!-- ================================================= -->
+
+<footer id="footer">
+
+    <div class="container footer-content">
+
+        <h2>
+            <span>book</span>my<span>show</span>
+        </h2>
+
+        <p>
+            Your entertainment. Your seats. Your show.
+        </p>
+
+        <div class="social-icons">
+
+            <i class="fa-brands fa-instagram"></i>
+
+            <i class="fa-brands fa-facebook"></i>
+
+            <i class="fa-brands fa-youtube"></i>
+
+            <i class="fa-brands fa-x-twitter"></i>
+
+        </div>
+
+        <hr>
+
+        <p class="copyright">
+            © 2026 BookMyShow Clone — Internship Project
+        </p>
+
+    </div>
+
+</footer>
+
+
+<!-- ================================================= -->
+<!-- BOOTSTRAP -->
+<!-- ================================================= -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- ================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================================= -->
+
+<script>
+
+    // Open/close user dropdown
+    function toggleUserMenu() {
+
+        const menu = document.getElementById("userMenu");
+
+        if (menu) {
+            menu.classList.toggle("show");
+        }
+    }
+
+
+    // Close dropdown if user clicks outside
+    document.addEventListener("click", function(event) {
+
+        const dropdown = document.querySelector(".user-dropdown");
+
+        const menu = document.getElementById("userMenu");
+
+        if (
+            dropdown &&
+            menu &&
+            !dropdown.contains(event.target)
+        ) {
+
+            menu.classList.remove("show");
+
+        }
+
+    });
+
+
+    // Automatically remove flash messages after 4 seconds
+    setTimeout(function() {
+
+        const messages =
+            document.querySelectorAll(".flash-message");
+
+        messages.forEach(function(message) {
+
+            message.style.transition = "0.4s";
+
+            message.style.opacity = "0";
+
+            setTimeout(function() {
+                message.remove();
+            }, 400);
+
+        });
+
+    }, 4000);
+
+
+    // Smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+
+        anchor.addEventListener("click", function(event) {
+
+            const target =
+                document.querySelector(this.getAttribute("href"));
+
+            if (target) {
+
+                event.preventDefault();
+
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            }
+
+        });
+
+    });
+
+</script>
+
+
+</body>
+</html>

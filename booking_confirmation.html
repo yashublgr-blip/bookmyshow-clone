@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Booking Confirmed | BookMyShow</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        body {
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .ticket-container {
+            max-width: 850px;
+            margin: 50px auto;
+        }
+
+        .ticket {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.10);
+        }
+
+        .success-icon {
+            width: 70px;
+            height: 70px;
+            background: #198754;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 40px;
+        }
+
+        .success-title {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .movie-title {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 5px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .detail-label {
+            font-weight: bold;
+        }
+
+        .amount {
+            color: #e63946;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .qr-box {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 15px;
+        }
+
+        .qr-box img {
+            width: 180px;
+            height: 180px;
+        }
+
+        .download-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .download-btn:hover {
+            background: #c92f3b;
+            color: white;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container ticket-container">
+
+    <div class="ticket">
+
+        <!-- SUCCESS -->
+
+        <div class="text-center">
+
+            <div class="success-icon">
+                ✓
+            </div>
+
+            <h1 class="success-title">
+                Booking Confirmed!
+            </h1>
+
+            <p class="text-muted">
+                Your movie ticket has been booked successfully.
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- MOVIE -->
+
+        <div class="text-center mt-4">
+
+            <h2 class="movie-title">
+                {{ booking.show.movie.title }}
+            </h2>
+
+            <p class="text-muted">
+                🎬 Enjoy your movie!
+            </p>
+
+        </div>
+
+        <!-- DETAILS -->
+
+        <div class="mt-4">
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Booking ID
+                </span>
+
+                <span>
+                    {{ booking.booking_id }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Theatre
+                </span>
+
+                <span>
+                    {{ booking.show.theatre.name }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    City
+                </span>
+
+                <span>
+                    {{ booking.show.theatre.city }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Date
+                </span>
+
+                <span>
+                    {{ booking.show.show_date }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Time
+                </span>
+
+                <span>
+                    {{ booking.show.show_time }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Seats
+                </span>
+
+                <span>
+                    {{ booking.seats }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Payment Reference
+                </span>
+
+                <span>
+                    {{ booking.payment_reference }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Status
+                </span>
+
+                <span class="text-success fw-bold">
+                    {{ booking.booking_status }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Total Amount
+                </span>
+
+                <span class="amount">
+                    ₹{{ "%.2f"|format(booking.total_amount) }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- QR -->
+
+        <div class="qr-box">
+
+            <h4>
+                🎟️ Your Ticket QR Code
+            </h4>
+
+            <p class="text-muted">
+                Show this QR code at the theatre.
+            </p>
+
+            <img
+    src="{{ url_for('booking_qr', booking_id=booking.booking_id) }}"
+    alt="Booking QR Code"
+    style="width: 220px; height: 220px; object-fit: contain; display: block; margin: 20px auto;"
+>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div class="text-center mt-4">
+
+            <a
+                href="{{ url_for(
+                    'download_ticket',
+                    booking_id=booking.booking_id
+                ) }}"
+                class="btn download-btn"
+            >
+                🎟️ Download PDF Ticket
+            </a>
+
+        </div>
+
+
+        <div class="text-center mt-3">
+
+            <a
+                href="{{ url_for('booking_history') }}"
+                class="btn btn-outline-secondary"
+            >
+                📋 My Bookings
+            </a>
+
+            <a
+                href="{{ url_for('home') }}"
+                class="btn btn-outline-secondary"
+            >
+                🏠 Home
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

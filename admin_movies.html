@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movie Management | BookMyShow Clone</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: #1f1f1f;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .admin-title {
+            color: #ff4d6d;
+        }
+
+        /* CONTAINER */
+
+        .container {
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .top-section h1 {
+            font-size: 30px;
+        }
+
+        .add-btn {
+            background: #e91e63;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .add-btn:hover {
+            background: #c2185b;
+        }
+
+        /* ALERTS */
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* TABLE CARD */
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #292929;
+            color: white;
+            padding: 16px 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        /* POSTER */
+
+        .movie-poster {
+            width: 65px;
+            height: 85px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #ddd;
+        }
+
+        .no-poster {
+            width: 65px;
+            height: 85px;
+            border-radius: 6px;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #777;
+            text-align: center;
+        }
+
+        .movie-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .description {
+            max-width: 250px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* BADGES */
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #eee;
+        }
+
+        .rating {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .certification {
+            background: #e8eaf6;
+            color: #3949ab;
+        }
+
+        /* ACTIONS */
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .edit-btn {
+            background: #1976d2;
+        }
+
+        .edit-btn:hover {
+            background: #125ca1;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .delete-btn:hover {
+            background: #b02a37;
+        }
+
+        .delete-form {
+            display: inline;
+        }
+
+        /* EMPTY */
+
+        .empty {
+            text-align: center;
+            padding: 70px 20px;
+            color: #777;
+        }
+
+        .empty-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .empty h2 {
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 1000px) {
+
+            .table-card {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 1000px;
+            }
+
+            .top-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="logo">
+            🎬 BookMyShow Clone
+        </div>
+
+        <div class="admin-title">
+            Admin Panel
+        </div>
+
+    </header>
+
+
+    <!-- MAIN -->
+
+    <main class="container">
+
+        <div class="top-section">
+
+            <div>
+                <h1>🎬 Movie Management</h1>
+
+                <p style="color:#777; margin-top:6px;">
+                    Manage movies, trailers, ratings and certifications
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('admin_add_movie') }}"
+                class="add-btn"
+            >
+                + Add New Movie
+            </a>
+
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div
+                        class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-danger
+                        {% endif %}"
+                    >
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- MOVIE TABLE -->
+
+        <div class="table-card">
+
+            {% if movies %}
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Poster</th>
+
+                            <th>Movie</th>
+
+                            <th>Genre</th>
+
+                            <th>Language</th>
+
+                            <th>Duration</th>
+
+                            <th>Rating</th>
+
+                            <th>Certification</th>
+
+                            <th>Release Date</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for movie in movies %}
+
+                        <tr>
+
+                            <!-- POSTER -->
+
+                            <td>
+
+                                {% if movie.poster %}
+
+                                    <img
+                                        src="{{ url_for(
+                                            'static',
+                                            filename='posters/' + movie.poster
+                                        ) }}"
+                                        class="movie-poster"
+                                        alt="{{ movie.title }}"
+                                    >
+
+                                {% else %}
+
+                                    <div class="no-poster">
+                                        No Poster
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- MOVIE -->
+
+                            <td>
+
+                                <div class="movie-title">
+                                    {{ movie.title }}
+                                </div>
+
+                                {% if movie.description %}
+
+                                    <div class="description">
+
+                                        {{ movie.description[:80] }}
+
+                                        {% if movie.description|length > 80 %}
+                                            ...
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- GENRE -->
+
+                            <td>
+
+                                {% if movie.genre %}
+
+                                    {{ movie.genre }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- LANGUAGE -->
+
+                            <td>
+
+                                {% if movie.language %}
+
+                                    {{ movie.language }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- DURATION -->
+
+                            <td>
+
+                                {% if movie.duration %}
+
+                                    {{ movie.duration }} min
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- RATING -->
+
+                            <td>
+
+                                <span class="badge rating">
+
+                                    ⭐
+
+                                    {{ "%.1f"|format(
+                                        movie.rating or 0
+                                    ) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- CERTIFICATION -->
+
+                            <td>
+
+                                {% if movie.age_certification %}
+
+                                    <span class="badge certification">
+
+                                        {{ movie.age_certification }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- RELEASE DATE -->
+
+                            <td>
+
+                                {% if movie.release_date %}
+
+                                    {{ movie.release_date.strftime(
+                                        "%d %b %Y"
+                                    ) }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <a
+                                        href="{{ url_for(
+                                            'admin_edit_movie',
+                                            movie_id=movie.id
+                                        ) }}"
+                                        class="edit-btn"
+                                    >
+                                        Edit
+                                    </a>
+
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'admin_delete_movie',
+                                            movie_id=movie.id
+                                        ) }}"
+                                        class="delete-form"
+                                        onsubmit="return confirm(
+                                            'Are you sure you want to delete this movie?'
+                                        );"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="delete-btn"
+                                        >
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        🎬
+                    </div>
+
+                    <h2>No Movies Found</h2>
+
+                    <p>
+                        Add your first movie to start managing your movie catalogue.
+                    </p>
+
+                    <br>
+
+                    <a
+                        href="{{ url_for('admin_add_movie') }}"
+                        class="add-btn"
+                    >
+                        + Add Movie
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>
